@@ -1,0 +1,370 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Content Calendar | SocialSync</title>
+
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Arial, sans-serif;
+            background: #f5f6fa;
+            color: #252b42;
+        }
+
+        .dashboard {
+            display: flex;
+            min-height: 100vh;
+        }
+
+        .sidebar {
+            width: 245px;
+            background: white;
+            padding: 28px 18px;
+            border-right: 1px solid #eee;
+            flex-shrink: 0;
+        }
+
+        .logo {
+            font-size: 25px;
+            font-weight: bold;
+            color: #6558e8;
+            margin-bottom: 40px;
+            padding-left: 12px;
+        }
+
+        .sidebar a {
+            display: block;
+            text-decoration: none;
+            color: #73798d;
+            padding: 14px 15px;
+            margin-bottom: 9px;
+            border-radius: 9px;
+        }
+
+        .sidebar a:hover,
+        .sidebar a.active {
+            background: #efedff;
+            color: #6558e8;
+        }
+
+        .main-content {
+            flex: 1;
+            padding: 35px;
+            min-width: 0;
+        }
+
+        .header {
+            margin-bottom: 28px;
+        }
+
+        .header h1 {
+            font-size: 28px;
+            margin-bottom: 8px;
+        }
+
+        .header p {
+            color: #858a9b;
+        }
+
+        .calendar-card {
+            background: white;
+            border-radius: 14px;
+            padding: 25px;
+            box-shadow: 0 3px 15px rgba(0,0,0,0.04);
+        }
+
+        .calendar-top {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 15px;
+            margin-bottom: 25px;
+        }
+
+        .calendar-top h2 {
+            font-size: 21px;
+            text-align: center;
+        }
+
+        .calendar-top button {
+            background: #6558e8;
+            color: white;
+            border: none;
+            padding: 10px 16px;
+            border-radius: 7px;
+            cursor: pointer;
+        }
+
+        .calendar-top button:hover {
+            background: #5144d0;
+        }
+
+        .weekdays,
+        .calendar-grid {
+            display: grid;
+            grid-template-columns: repeat(7, minmax(0, 1fr));
+            gap: 8px;
+        }
+
+        .weekday {
+            text-align: center;
+            padding: 12px 3px;
+            font-weight: 600;
+            color: #777d90;
+        }
+
+        .day {
+            min-height: 115px;
+            border: 1px solid #eeeef4;
+            border-radius: 8px;
+            padding: 9px;
+            overflow-wrap: anywhere;
+        }
+
+        .empty-day {
+            background: #fafafd;
+        }
+
+        .day-number {
+            font-weight: 600;
+            margin-bottom: 8px;
+        }
+
+        .post-event {
+            background: #efedff;
+            color: #5144d0;
+            border-radius: 5px;
+            padding: 6px;
+            margin-top: 5px;
+            font-size: 11px;
+            line-height: 1.5;
+        }
+
+        .today {
+            border: 2px solid #6558e8;
+            background: #fbfaff;
+        }
+
+        .no-posts {
+            color: #999;
+            font-size: 12px;
+            margin-top: 8px;
+        }
+
+        @media (max-width: 750px) {
+            .dashboard {
+                display: block;
+            }
+
+            .sidebar {
+                width: 100%;
+            }
+
+            .main-content {
+                padding: 15px;
+            }
+
+            .calendar-card {
+                padding: 10px;
+                overflow-x: auto;
+            }
+
+            .weekdays,
+            .calendar-grid {
+                min-width: 550px;
+            }
+
+            .day {
+                min-height: 85px;
+                padding: 5px;
+            }
+
+            .post-event {
+                font-size: 9px;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+<div class="dashboard">
+
+    <aside class="sidebar">
+        <div class="logo">SocialSync.</div>
+
+        <a href="{{ url_for('home') }}">Dashboard</a>
+        <a href="{{ url_for('create_post') }}">Create Post</a>
+        <a href="{{ url_for('my_posts') }}">My Posts</a>
+        <a href="{{ url_for('ai_generator') }}">AI Generator</a>
+        <a href="{{ url_for('content_calendar') }}" class="active">Content Calendar</a>
+    </aside>
+
+    <main class="main-content">
+
+        <div class="header">
+            <h1>Content Calendar</h1>
+            <p>View and organize your scheduled social media posts.</p>
+        </div>
+
+        <section class="calendar-card">
+
+            <div class="calendar-top">
+                <button type="button" onclick="changeMonth(-1)">Previous</button>
+
+                <h2 id="monthYear"></h2>
+
+                <button type="button" onclick="changeMonth(1)">Next</button>
+            </div>
+
+            <div class="weekdays">
+                <div class="weekday">Sun</div>
+                <div class="weekday">Mon</div>
+                <div class="weekday">Tue</div>
+                <div class="weekday">Wed</div>
+                <div class="weekday">Thu</div>
+                <div class="weekday">Fri</div>
+                <div class="weekday">Sat</div>
+            </div>
+
+            <div class="calendar-grid" id="calendarGrid"></div>
+
+        </section>
+
+    </main>
+
+</div>
+
+<script>
+    const posts = {{ posts | tojson }};
+
+    let currentDate = new Date();
+    currentDate = new Date(
+        currentDate.getFullYear(),
+        currentDate.getMonth(),
+        1
+    );
+
+    function renderCalendar() {
+
+        const year = currentDate.getFullYear();
+        const month = currentDate.getMonth();
+
+        document.getElementById('monthYear').textContent =
+            currentDate.toLocaleString('en-US', {
+                month: 'long'
+            }) + ' ' + year;
+
+        const firstDay = new Date(year, month, 1).getDay();
+        const totalDays = new Date(year, month + 1, 0).getDate();
+
+        const grid = document.getElementById('calendarGrid');
+
+        grid.innerHTML = '';
+
+        // Empty spaces before the first day
+        for (let i = 0; i < firstDay; i++) {
+
+            const empty = document.createElement('div');
+
+            empty.className = 'day empty-day';
+
+            grid.appendChild(empty);
+        }
+
+        const today = new Date();
+
+        // Create calendar dates
+        for (let day = 1; day <= totalDays; day++) {
+
+            const cell = document.createElement('div');
+
+            cell.className = 'day';
+
+            // Highlight today's date
+            if (
+                day === today.getDate() &&
+                month === today.getMonth() &&
+                year === today.getFullYear()
+            ) {
+                cell.classList.add('today');
+            }
+
+            const number = document.createElement('div');
+
+            number.className = 'day-number';
+
+            number.textContent = day;
+
+            cell.appendChild(number);
+
+            // Format date as YYYY-MM-DD
+            const dateString =
+                year + '-' +
+                String(month + 1).padStart(2, '0') + '-' +
+                String(day).padStart(2, '0');
+
+            // Find posts scheduled for this date
+            const dayPosts = posts.filter(post =>
+                post.scheduled_date === dateString
+            );
+
+            if (dayPosts.length > 0) {
+
+                dayPosts.forEach(post => {
+
+                    const event = document.createElement('div');
+
+                    event.className = 'post-event';
+
+                    event.textContent =
+                        (post.title || 'Untitled') +
+                        ' (' + (post.platform || 'Platform') + ') ' +
+                        (post.scheduled_time || '');
+
+                    cell.appendChild(event);
+
+                });
+
+            } else {
+
+                const emptyText = document.createElement('div');
+
+                emptyText.className = 'no-posts';
+
+                emptyText.textContent = 'No posts';
+
+                cell.appendChild(emptyText);
+            }
+
+            grid.appendChild(cell);
+        }
+    }
+
+    // Previous and next month navigation
+    function changeMonth(direction) {
+
+        currentDate = new Date(
+            currentDate.getFullYear(),
+            currentDate.getMonth() + direction,
+            1
+        );
+
+        renderCalendar();
+    }
+
+    // Display calendar when page loads
+    renderCalendar();
+
+</script>
+
+</body>
+</html>

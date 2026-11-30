@@ -1,0 +1,795 @@
+```html
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Analytics | SocialSync</title>
+
+    <link rel="stylesheet"
+          href="{{ url_for('static', filename='css/style.css') }}">
+
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Arial, sans-serif;
+            background: #f5f6fa;
+            color: #252b42;
+        }
+
+        .dashboard {
+            display: flex;
+            min-height: 100vh;
+        }
+
+        .sidebar {
+            width: 245px;
+            min-height: 100vh;
+            background: white;
+            padding: 28px 18px;
+            box-shadow: 2px 0 10px rgba(0,0,0,0.04);
+            flex-shrink: 0;
+        }
+
+        .logo {
+            font-size: 25px;
+            font-weight: 800;
+            color: #635bdb;
+            margin-bottom: 40px;
+            padding-left: 10px;
+        }
+
+        .menu a {
+            display: block;
+            text-decoration: none;
+            color: #777d91;
+            padding: 14px 16px;
+            margin-bottom: 8px;
+            border-radius: 9px;
+            font-size: 14px;
+            transition: 0.3s;
+        }
+
+        .menu a:hover,
+        .menu a.active {
+            background: #eeedff;
+            color: #635bdb;
+            font-weight: 600;
+        }
+
+        .main-content {
+            flex: 1;
+            padding: 35px;
+            min-width: 0;
+        }
+
+        .topbar {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 30px;
+            flex-wrap: wrap;
+            gap: 15px;
+        }
+
+        .topbar h1 {
+            font-size: 27px;
+        }
+
+        .topbar p {
+            color: #9297a8;
+            margin-top: 6px;
+            font-size: 14px;
+        }
+
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(4, minmax(0, 1fr));
+            gap: 20px;
+            margin-bottom: 25px;
+        }
+
+        .stat-card {
+            background: white;
+            padding: 23px;
+            border-radius: 13px;
+            box-shadow: 0 3px 12px rgba(0,0,0,0.04);
+        }
+
+        .stat-card p {
+            color: #9297a8;
+            font-size: 13px;
+            margin-bottom: 13px;
+        }
+
+        .stat-card h2 {
+            font-size: 29px;
+        }
+
+        .stat-card span {
+            display: inline-block;
+            margin-top: 8px;
+            font-size: 12px;
+            color: #9297a8;
+        }
+
+        .analytics-grid {
+            display: grid;
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+            gap: 22px;
+            margin-bottom: 25px;
+        }
+
+        .panel {
+            background: white;
+            padding: 25px;
+            border-radius: 13px;
+            box-shadow: 0 3px 12px rgba(0,0,0,0.04);
+        }
+
+        .panel h2 {
+            font-size: 18px;
+            margin-bottom: 22px;
+        }
+
+        .bar-item {
+            margin-bottom: 19px;
+        }
+
+        .bar-info {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 9px;
+            font-size: 13px;
+            color: #666d82;
+        }
+
+        .bar-track {
+            height: 9px;
+            background: #f0f1f6;
+            border-radius: 20px;
+            overflow: hidden;
+        }
+
+        .bar-fill {
+            height: 100%;
+            border-radius: 20px;
+        }
+
+        .purple {
+            background: #635bdb;
+        }
+
+        .green {
+            background: #28a879;
+        }
+
+        .orange {
+            background: #f3a642;
+        }
+
+        .blue {
+            background: #438de5;
+        }
+
+        .pink {
+            background: #e56a9b;
+        }
+
+        .platform-cards {
+            display: grid;
+            grid-template-columns: repeat(4, minmax(0, 1fr));
+            gap: 18px;
+            margin-bottom: 25px;
+        }
+
+        .platform-card {
+            background: white;
+            padding: 20px;
+            border-radius: 12px;
+            box-shadow: 0 3px 12px rgba(0,0,0,0.04);
+        }
+
+        .platform-card h3 {
+            font-size: 14px;
+            color: #9297a8;
+            margin-bottom: 12px;
+        }
+
+        .platform-card h2 {
+            font-size: 26px;
+        }
+
+        .recent-section {
+            background: white;
+            padding: 25px;
+            border-radius: 13px;
+            box-shadow: 0 3px 12px rgba(0,0,0,0.04);
+            overflow-x: auto;
+        }
+
+        .recent-section h2 {
+            font-size: 18px;
+            margin-bottom: 20px;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            min-width: 600px;
+        }
+
+        th, td {
+            padding: 15px 12px;
+            text-align: left;
+            border-bottom: 1px solid #f0f0f4;
+            font-size: 13px;
+        }
+
+        th {
+            color: #9297a8;
+        }
+
+        td {
+            color: #555d72;
+        }
+
+        .status {
+            padding: 6px 11px;
+            border-radius: 20px;
+            font-size: 11px;
+            font-weight: 600;
+            display: inline-block;
+        }
+
+        .Scheduled {
+            background: #fff3d9;
+            color: #bd851d;
+        }
+
+        .Published {
+            background: #e0f7ed;
+            color: #21845d;
+        }
+
+        .Draft {
+            background: #ededf2;
+            color: #777d91;
+        }
+
+        .empty-message {
+            color: #9297a8;
+            padding: 20px 0;
+            font-size: 14px;
+        }
+
+        .analytics-actions {
+            display: flex;
+            gap: 12px;
+            flex-wrap: wrap;
+            margin-top: 25px;
+        }
+
+        .analytics-actions a {
+            display: inline-block;
+            padding: 12px 18px;
+            border-radius: 8px;
+            text-decoration: none;
+            font-size: 13px;
+            font-weight: 600;
+            background: #635bdb;
+            color: white;
+            transition: 0.3s;
+        }
+
+        .analytics-actions a:hover {
+            opacity: 0.85;
+            transform: translateY(-2px);
+        }
+
+        .analytics-actions .export-btn {
+            background: #28a879;
+        }
+
+        .empty-platform {
+            color: #9297a8;
+            font-size: 13px;
+        }
+
+        footer {
+            margin-top: 35px;
+            text-align: center;
+            color: #9297a8;
+            font-size: 12px;
+        }
+
+        @media (max-width: 1100px) {
+            .stats-grid,
+            .platform-cards {
+                grid-template-columns: repeat(2, 1fr);
+            }
+        }
+
+        @media (max-width: 700px) {
+            .dashboard {
+                flex-direction: column;
+            }
+
+            .sidebar {
+                width: 100%;
+                min-height: auto;
+                padding: 18px;
+            }
+
+            .logo {
+                margin-bottom: 15px;
+            }
+
+            .menu {
+                display: flex;
+                flex-wrap: wrap;
+                gap: 5px;
+            }
+
+            .menu a {
+                margin: 0;
+                padding: 10px;
+            }
+
+            .main-content {
+                padding: 20px;
+            }
+
+            .analytics-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        @media (max-width: 450px) {
+            .stats-grid,
+            .platform-cards {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+<div class="dashboard">
+
+    <!-- SIDEBAR -->
+
+    <aside class="sidebar">
+
+        <div class="logo">SocialSync.</div>
+
+        <nav class="menu">
+
+            <a href="{{ url_for('home') }}">
+                ▦ Dashboard
+            </a>
+
+            <a href="{{ url_for('my_posts') }}">
+                ▤ My Posts
+            </a>
+
+            <a href="{{ url_for('content_calendar') }}">
+                ▣ Content Calendar
+            </a>
+
+            <a href="{{ url_for('ai_generator') }}">
+                ✧ AI Generator
+            </a>
+
+            <a href="{{ url_for('analytics') }}" class="active">
+                ▤ Analytics
+            </a>
+
+            <a href="{{ url_for('settings') }}">
+                ⚙ Settings
+            </a>
+
+        </nav>
+
+    </aside>
+
+
+    <!-- MAIN CONTENT -->
+
+    <main class="main-content">
+
+        <!-- HEADER -->
+
+        <div class="topbar">
+
+            <div>
+                <h1>Analytics Overview</h1>
+
+                <p>
+                    Track and understand your social media content activity.
+                </p>
+            </div>
+
+        </div>
+
+
+        <!-- MAIN STATISTICS -->
+
+        <section class="stats-grid">
+
+            <div class="stat-card">
+
+                <p>Total Posts</p>
+
+                <h2>{{ total_posts }}</h2>
+
+                <span>All created posts</span>
+
+            </div>
+
+            <div class="stat-card">
+
+                <p>Scheduled Posts</p>
+
+                <h2>{{ scheduled_posts }}</h2>
+
+                <span>Posts planned for publishing</span>
+
+            </div>
+
+            <div class="stat-card">
+
+                <p>Published Posts</p>
+
+                <h2>{{ published_posts }}</h2>
+
+                <span>Posts marked as published</span>
+
+            </div>
+
+            <div class="stat-card">
+
+                <p>Draft Posts</p>
+
+                <h2>{{ draft_posts }}</h2>
+
+                <span>Posts saved as drafts</span>
+
+            </div>
+
+        </section>
+
+
+        <!-- PLATFORM STATISTICS -->
+
+        <section class="platform-cards">
+
+            <div class="platform-card">
+
+                <h3>Instagram</h3>
+
+                <h2>{{ instagram_posts }}</h2>
+
+            </div>
+
+            <div class="platform-card">
+
+                <h3>Facebook</h3>
+
+                <h2>{{ facebook_posts }}</h2>
+
+            </div>
+
+            <div class="platform-card">
+
+                <h3>Twitter</h3>
+
+                <h2>{{ twitter_posts|default(0) }}</h2>
+
+            </div>
+
+            <div class="platform-card">
+
+                <h3>LinkedIn</h3>
+
+                <h2>{{ linkedin_posts|default(0) }}</h2>
+
+            </div>
+
+        </section>
+
+
+        <!-- ANALYTICS CHARTS -->
+
+        <section class="analytics-grid">
+
+
+            <!-- PLATFORM OVERVIEW -->
+
+            <div class="panel">
+
+                <h2>Platform Overview</h2>
+
+                <div class="bar-item">
+
+                    <div class="bar-info">
+
+                        <span>Instagram</span>
+
+                        <strong>{{ instagram_posts }}</strong>
+
+                    </div>
+
+                    <div class="bar-track">
+
+                        <div class="bar-fill purple"
+                             style="width: {{ (instagram_posts / total_posts * 100) if total_posts else 0 }}%;">
+                        </div>
+
+                    </div>
+
+                </div>
+
+
+                <div class="bar-item">
+
+                    <div class="bar-info">
+
+                        <span>Facebook</span>
+
+                        <strong>{{ facebook_posts }}</strong>
+
+                    </div>
+
+                    <div class="bar-track">
+
+                        <div class="bar-fill blue"
+                             style="width: {{ (facebook_posts / total_posts * 100) if total_posts else 0 }}%;">
+                        </div>
+
+                    </div>
+
+                </div>
+
+
+                <div class="bar-item">
+
+                    <div class="bar-info">
+
+                        <span>Twitter</span>
+
+                        <strong>{{ twitter_posts|default(0) }}</strong>
+
+                    </div>
+
+                    <div class="bar-track">
+
+                        <div class="bar-fill green"
+                             style="width: {{ ((twitter_posts|default(0)) / total_posts * 100) if total_posts else 0 }}%;">
+                        </div>
+
+                    </div>
+
+                </div>
+
+
+                <div class="bar-item">
+
+                    <div class="bar-info">
+
+                        <span>LinkedIn</span>
+
+                        <strong>{{ linkedin_posts|default(0) }}</strong>
+
+                    </div>
+
+                    <div class="bar-track">
+
+                        <div class="bar-fill pink"
+                             style="width: {{ ((linkedin_posts|default(0)) / total_posts * 100) if total_posts else 0 }}%;">
+                        </div>
+
+                    </div>
+
+                </div>
+
+            </div>
+
+
+            <!-- POST STATUS OVERVIEW -->
+
+            <div class="panel">
+
+                <h2>Post Status Overview</h2>
+
+                <div class="bar-item">
+
+                    <div class="bar-info">
+
+                        <span>Scheduled</span>
+
+                        <strong>{{ scheduled_posts }}</strong>
+
+                    </div>
+
+                    <div class="bar-track">
+
+                        <div class="bar-fill orange"
+                             style="width: {{ (scheduled_posts / total_posts * 100) if total_posts else 0 }}%;">
+                        </div>
+
+                    </div>
+
+                </div>
+
+
+                <div class="bar-item">
+
+                    <div class="bar-info">
+
+                        <span>Published</span>
+
+                        <strong>{{ published_posts }}</strong>
+
+                    </div>
+
+                    <div class="bar-track">
+
+                        <div class="bar-fill green"
+                             style="width: {{ (published_posts / total_posts * 100) if total_posts else 0 }}%;">
+                        </div>
+
+                    </div>
+
+                </div>
+
+
+                <div class="bar-item">
+
+                    <div class="bar-info">
+
+                        <span>Draft</span>
+
+                        <strong>{{ draft_posts }}</strong>
+
+                    </div>
+
+                    <div class="bar-track">
+
+                        <div class="bar-fill blue"
+                             style="width: {{ (draft_posts / total_posts * 100) if total_posts else 0 }}%;">
+                        </div>
+
+                    </div>
+
+                </div>
+
+            </div>
+
+        </section>
+
+
+        <!-- RECENT POST ACTIVITY -->
+
+        <section class="recent-section">
+
+            <h2>Recent Post Activity</h2>
+
+            {% if recent_posts %}
+
+            <table>
+
+                <thead>
+
+                    <tr>
+
+                        <th>Post Title</th>
+
+                        <th>Platform</th>
+
+                        <th>Content Type</th>
+
+                        <th>Status</th>
+
+                        <th>Scheduled Date</th>
+
+                    </tr>
+
+                </thead>
+
+                <tbody>
+
+                    {% for post in recent_posts %}
+
+                    <tr>
+
+                        <td>
+                            {{ post['title'] }}
+                        </td>
+
+                        <td>
+                            {{ post['platform'] }}
+                        </td>
+
+                        <td>
+                            {{ post['content_type'] }}
+                        </td>
+
+                        <td>
+
+                            <span class="status {{ post['status'] }}">
+
+                                {{ post['status'] }}
+
+                            </span>
+
+                        </td>
+
+                        <td>
+                            {{ post['scheduled_date'] or 'Not set' }}
+                        </td>
+
+                    </tr>
+
+                    {% endfor %}
+
+                </tbody>
+
+            </table>
+
+            {% else %}
+
+            <p class="empty-message">
+
+                No posts available yet.
+
+                Create your first post to see analytics.
+
+            </p>
+
+            {% endif %}
+
+        </section>
+
+
+        <!-- ACTION BUTTONS -->
+
+        <div class="analytics-actions">
+
+            <a href="{{ url_for('home') }}">
+                ← Back to Dashboard
+            </a>
+
+            <a href="{{ url_for('create_post') }}">
+                + Create New Post
+            </a>
+
+            <a href="{{ url_for('export_posts') }}"
+               class="export-btn">
+                Download CSV Report
+            </a>
+
+        </div>
+
+
+        <footer>
+
+            SocialSync © 2026 | Analytics Dashboard
+
+        </footer>
+
+    </main>
+
+</div>
+
+</body>
+</html>
+```

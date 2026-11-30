@@ -1,0 +1,418 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Edit Post | SocialSync</title>
+
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Arial, sans-serif;
+            background: #f5f6fa;
+            color: #252b42;
+        }
+
+        .dashboard {
+            display: flex;
+            min-height: 100vh;
+        }
+
+        /* SIDEBAR */
+
+        .sidebar {
+            width: 245px;
+            background: #ffffff;
+            padding: 28px 18px;
+            border-right: 1px solid #eee;
+            flex-shrink: 0;
+        }
+
+        .logo {
+            font-size: 25px;
+            font-weight: bold;
+            color: #6558e8;
+            margin-bottom: 40px;
+            padding-left: 12px;
+        }
+
+        .sidebar a {
+            display: block;
+            text-decoration: none;
+            color: #73798d;
+            padding: 14px 15px;
+            margin-bottom: 9px;
+            border-radius: 9px;
+            font-size: 15px;
+            transition: 0.3s;
+        }
+
+        .sidebar a:hover,
+        .sidebar a.active {
+            background: #efedff;
+            color: #6558e8;
+        }
+
+        /* MAIN CONTENT */
+
+        .main-content {
+            flex: 1;
+            padding: 35px;
+            min-width: 0;
+        }
+
+        .top-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 15px;
+            margin-bottom: 30px;
+        }
+
+        .top-header h1 {
+            font-size: 28px;
+            margin-bottom: 7px;
+        }
+
+        .top-header p {
+            color: #858a9b;
+            font-size: 14px;
+        }
+
+        .back-btn {
+            text-decoration: none;
+            background: #ffffff;
+            color: #6558e8;
+            padding: 11px 18px;
+            border-radius: 8px;
+            border: 1px solid #e6e3ff;
+            font-size: 14px;
+            font-weight: 600;
+        }
+
+        .back-btn:hover {
+            background: #efedff;
+        }
+
+        /* FORM CARD */
+
+        .form-card {
+            background: #ffffff;
+            max-width: 900px;
+            padding: 32px;
+            border-radius: 15px;
+            box-shadow: 0 4px 18px rgba(0,0,0,0.04);
+        }
+
+        .form-heading {
+            border-bottom: 1px solid #eeeeF4;
+            padding-bottom: 20px;
+            margin-bottom: 25px;
+        }
+
+        .form-heading h2 {
+            font-size: 21px;
+            margin-bottom: 7px;
+        }
+
+        .form-heading p {
+            color: #858a9b;
+            font-size: 13px;
+        }
+
+        .form-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 20px;
+        }
+
+        .form-group {
+            margin-bottom: 20px;
+        }
+
+        .full-width {
+            grid-column: 1 / -1;
+        }
+
+        label {
+            display: block;
+            font-size: 14px;
+            font-weight: 600;
+            margin-bottom: 9px;
+            color: #444a60;
+        }
+
+        input,
+        select,
+        textarea {
+            width: 100%;
+            padding: 13px 14px;
+            border: 1px solid #e1e2eb;
+            border-radius: 8px;
+            font-size: 14px;
+            font-family: inherit;
+            color: #33394e;
+            outline: none;
+            background: #ffffff;
+            transition: 0.3s;
+        }
+
+        input:focus,
+        select:focus,
+        textarea:focus {
+            border-color: #6558e8;
+            box-shadow: 0 0 0 3px rgba(101,88,232,0.10);
+        }
+
+        textarea {
+            min-height: 130px;
+            resize: vertical;
+            line-height: 1.6;
+        }
+
+        /* BUTTONS */
+
+        .button-group {
+            display: flex;
+            gap: 12px;
+            margin-top: 10px;
+            padding-top: 22px;
+            border-top: 1px solid #eeeeF4;
+        }
+
+        .save-btn {
+            border: none;
+            background: #6558e8;
+            color: white;
+            padding: 13px 25px;
+            border-radius: 8px;
+            font-size: 14px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: 0.3s;
+        }
+
+        .save-btn:hover {
+            background: #5144d0;
+        }
+
+        .cancel-btn {
+            text-decoration: none;
+            background: #f1f1f6;
+            color: #555b70;
+            padding: 13px 25px;
+            border-radius: 8px;
+            font-size: 14px;
+            font-weight: 600;
+        }
+
+        .cancel-btn:hover {
+            background: #e7e7ef;
+        }
+
+        .flash-message {
+            padding: 13px 16px;
+            border-radius: 8px;
+            background: #fff0ef;
+            color: #c0392b;
+            margin-bottom: 20px;
+        }
+
+        /* RESPONSIVE */
+
+        @media(max-width: 750px) {
+            .dashboard {
+                display: block;
+            }
+
+            .sidebar {
+                width: 100%;
+            }
+
+            .main-content {
+                padding: 20px;
+            }
+
+            .form-card {
+                padding: 20px;
+            }
+
+            .form-grid {
+                grid-template-columns: 1fr;
+                gap: 0;
+            }
+
+            .full-width {
+                grid-column: auto;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+<div class="dashboard">
+
+    <!-- SIDEBAR -->
+
+    <aside class="sidebar">
+
+        <div class="logo">SocialSync.</div>
+
+        <a href="{{ url_for('home') }}">Dashboard</a>
+
+        <a href="{{ url_for('create_post') }}">Create Post</a>
+
+        <a href="{{ url_for('my_posts') }}" class="active">My Posts</a>
+
+        <a href="{{ url_for('ai_generator') }}">AI Generator</a>
+
+        <a href="#">Content Calendar</a>
+
+    </aside>
+
+    <!-- MAIN CONTENT -->
+
+    <main class="main-content">
+
+        <div class="top-header">
+
+            <div>
+                <h1>Edit Post</h1>
+                <p>Update your social media content and schedule.</p>
+            </div>
+
+            <a href="{{ url_for('my_posts') }}" class="back-btn">
+                ← Back to My Posts
+            </a>
+
+        </div>
+
+        <!-- FLASH MESSAGES -->
+
+        {% with messages = get_flashed_messages(with_categories=true) %}
+            {% for category, message in messages %}
+                <div class="flash-message">{{ message }}</div>
+            {% endfor %}
+        {% endwith %}
+
+        <!-- EDIT FORM -->
+
+        <section class="form-card">
+
+            <div class="form-heading">
+                <h2>Post Information</h2>
+                <p>Make changes to your existing social media post.</p>
+            </div>
+
+            <form method="POST">
+
+                <div class="form-grid">
+
+                    <div class="form-group">
+                        <label for="title">Post Title</label>
+                        <input
+                            type="text"
+                            id="title"
+                            name="title"
+                            value="{{ post['title'] }}"
+                            required
+                        >
+                    </div>
+
+                    <div class="form-group">
+                        <label for="platform">Social Media Platform</label>
+
+                        <select id="platform" name="platform" required>
+                            <option value="Instagram" {% if post['platform'] == 'Instagram' %}selected{% endif %}>Instagram</option>
+                            <option value="Facebook" {% if post['platform'] == 'Facebook' %}selected{% endif %}>Facebook</option>
+                            <option value="LinkedIn" {% if post['platform'] == 'LinkedIn' %}selected{% endif %}>LinkedIn</option>
+                            <option value="X" {% if post['platform'] == 'X' %}selected{% endif %}>X (Twitter)</option>
+                        </select>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="content_type">Content Type</label>
+
+                        <select id="content_type" name="content_type" required>
+                            <option value="Caption" {% if post['content_type'] == 'Caption' %}selected{% endif %}>Caption</option>
+                            <option value="Post" {% if post['content_type'] == 'Post' %}selected{% endif %}>Social Media Post</option>
+                            <option value="Promotion" {% if post['content_type'] == 'Promotion' %}selected{% endif %}>Promotion</option>
+                            <option value="Announcement" {% if post['content_type'] == 'Announcement' %}selected{% endif %}>Announcement</option>
+                        </select>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="scheduled_date">Schedule Date</label>
+
+                        <input
+                            type="date"
+                            id="scheduled_date"
+                            name="scheduled_date"
+                            value="{{ post['scheduled_date'] }}"
+                            required
+                        >
+                    </div>
+
+                    <div class="form-group">
+                        <label for="scheduled_time">Schedule Time</label>
+
+                        <input
+                            type="time"
+                            id="scheduled_time"
+                            name="scheduled_time"
+                            value="{{ post['scheduled_time'] }}"
+                            required
+                        >
+                    </div>
+
+                    <div class="form-group full-width">
+                        <label for="caption">Post Caption</label>
+
+                        <textarea
+                            id="caption"
+                            name="caption"
+                            required
+                        >{{ post['caption'] }}</textarea>
+                    </div>
+
+                    <div class="form-group full-width">
+                        <label for="hashtags">Hashtags</label>
+
+                        <textarea
+                            id="hashtags"
+                            name="hashtags"
+                        >{{ post['hashtags'] or '' }}</textarea>
+                    </div>
+
+                </div>
+
+                <div class="button-group">
+
+                    <button type="submit" class="save-btn">
+                        Save Changes
+                    </button>
+
+                    <a href="{{ url_for('my_posts') }}" class="cancel-btn">
+                        Cancel
+                    </a>
+
+                </div>
+
+            </form>
+
+        </section>
+
+    </main>
+
+</div>
+
+</body>
+</html>

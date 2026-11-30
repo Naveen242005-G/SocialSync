@@ -1,0 +1,389 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AI Content Generator | SocialSync</title>
+
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Arial, sans-serif;
+            background: #f5f6fa;
+            color: #252b42;
+        }
+
+        .dashboard {
+            display: flex;
+            min-height: 100vh;
+        }
+
+        .sidebar {
+            width: 245px;
+            background: white;
+            padding: 28px 18px;
+            border-right: 1px solid #eee;
+            flex-shrink: 0;
+        }
+
+        .logo {
+            font-size: 25px;
+            font-weight: bold;
+            color: #6558e8;
+            margin-bottom: 40px;
+            padding-left: 12px;
+        }
+
+        .sidebar a {
+            display: block;
+            text-decoration: none;
+            color: #73798d;
+            padding: 14px 15px;
+            margin-bottom: 9px;
+            border-radius: 9px;
+            font-size: 15px;
+        }
+
+        .sidebar a:hover,
+        .sidebar a.active {
+            background: #efedff;
+            color: #6558e8;
+        }
+
+        .main-content {
+            flex: 1;
+            padding: 35px;
+            min-width: 0;
+        }
+
+        .top-header {
+            margin-bottom: 30px;
+        }
+
+        .top-header h1 {
+            font-size: 28px;
+            margin-bottom: 8px;
+        }
+
+        .top-header p {
+            color: #858a9b;
+        }
+
+        .generator-card,
+        .result-card {
+            background: white;
+            padding: 28px;
+            border-radius: 14px;
+            margin-bottom: 25px;
+            box-shadow: 0 3px 15px rgba(0,0,0,0.04);
+        }
+
+        .generator-card h2,
+        .result-card h3 {
+            margin-bottom: 22px;
+        }
+
+        label {
+            display: block;
+            font-weight: 600;
+            margin: 17px 0 8px;
+        }
+
+        input,
+        select,
+        textarea {
+            width: 100%;
+            padding: 13px;
+            border: 1px solid #dedee8;
+            border-radius: 8px;
+            font-size: 14px;
+            font-family: inherit;
+            outline: none;
+        }
+
+        input:focus,
+        select:focus,
+        textarea:focus {
+            border-color: #6558e8;
+        }
+
+        textarea {
+            min-height: 110px;
+            resize: vertical;
+        }
+
+        .generate-btn,
+        .copy-btn {
+            border: none;
+            border-radius: 8px;
+            padding: 13px 22px;
+            cursor: pointer;
+            font-size: 14px;
+            font-weight: 600;
+            margin-top: 20px;
+        }
+
+        .generate-btn {
+            background: #6558e8;
+            color: white;
+        }
+
+        .generate-btn:hover {
+            background: #5144d0;
+        }
+
+        .copy-btn {
+            background: #efedff;
+            color: #6558e8;
+        }
+
+        .result-heading {
+            margin: 30px 0 20px;
+            font-size: 23px;
+        }
+
+        .result-text {
+            background: #f7f7fb;
+            border: 1px solid #ededf3;
+            border-radius: 8px;
+            padding: 17px;
+            line-height: 1.7;
+            white-space: pre-wrap;
+            overflow-wrap: anywhere;
+        }
+
+        .flash-message {
+            padding: 13px;
+            margin-bottom: 18px;
+            border-radius: 8px;
+            background: #e8f8ed;
+            color: #23743b;
+        }
+
+        .back-link {
+            display: inline-block;
+            margin-bottom: 20px;
+            color: #6558e8;
+            text-decoration: none;
+        }
+
+        @media(max-width: 750px) {
+            .dashboard {
+                display: block;
+            }
+
+            .sidebar {
+                width: 100%;
+            }
+
+            .main-content {
+                padding: 20px;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+<div class="dashboard">
+
+    <!-- SIDEBAR -->
+    <aside class="sidebar">
+        <div class="logo">SocialSync.</div>
+
+        <a href="{{ url_for('home') }}">Dashboard</a>
+        <a href="{{ url_for('create_post') }}">Create Post</a>
+        <a href="{{ url_for('my_posts') }}">My Posts</a>
+        <a href="{{ url_for('ai_generator') }}" class="active">AI Generator</a>
+    </aside>
+
+    <!-- MAIN CONTENT -->
+    <main class="main-content">
+
+        <a href="{{ url_for('home') }}" class="back-link">
+            ← Back to Dashboard
+        </a>
+
+        <div class="top-header">
+            <h1>AI Content Generator</h1>
+            <p>Create social media captions and hashtags for your content.</p>
+        </div>
+
+        <!-- FLASH MESSAGES -->
+        {% with messages = get_flashed_messages(with_categories=true) %}
+            {% for category, message in messages %}
+                <div class="flash-message">{{ message }}</div>
+            {% endfor %}
+        {% endwith %}
+
+        <!-- GENERATOR FORM -->
+        <section class="generator-card">
+
+            <h2>Generate Your Content</h2>
+
+            <form action="{{ url_for('ai_generator') }}" method="POST">
+
+                <label for="topic">Content Topic</label>
+                <input
+                    type="text"
+                    id="topic"
+                    name="topic"
+                    placeholder="Example: Digital Marketing"
+                    value="{{ topic }}"
+                    required
+                >
+
+                <label for="platform">Social Media Platform</label>
+                <select id="platform" name="platform" required>
+                    <option value="">Select Platform</option>
+                    <option value="Instagram" {% if platform == 'Instagram' %}selected{% endif %}>Instagram</option>
+                    <option value="Facebook" {% if platform == 'Facebook' %}selected{% endif %}>Facebook</option>
+                    <option value="LinkedIn" {% if platform == 'LinkedIn' %}selected{% endif %}>LinkedIn</option>
+                    <option value="X" {% if platform == 'X' %}selected{% endif %}>X (Twitter)</option>
+                </select>
+
+                <label for="content_type">Content Type</label>
+                <select id="content_type" name="content_type" required>
+                    <option value="">Select Content Type</option>
+                    <option value="Caption" {% if content_type == 'Caption' %}selected{% endif %}>Caption</option>
+                    <option value="Post" {% if content_type == 'Post' %}selected{% endif %}>Social Media Post</option>
+                    <option value="Promotion" {% if content_type == 'Promotion' %}selected{% endif %}>Promotion</option>
+                    <option value="Announcement" {% if content_type == 'Announcement' %}selected{% endif %}>Announcement</option>
+                </select>
+
+                <label for="tone">Writing Tone</label>
+                <select id="tone" name="tone" required>
+                    <option value="">Select Tone</option>
+                    <option value="Professional" {% if tone == 'Professional' %}selected{% endif %}>Professional</option>
+                    <option value="Friendly" {% if tone == 'Friendly' %}selected{% endif %}>Friendly</option>
+                    <option value="Creative" {% if tone == 'Creative' %}selected{% endif %}>Creative</option>
+                    <option value="Informative" {% if tone == 'Informative' %}selected{% endif %}>Informative</option>
+                </select>
+
+                <button type="submit" class="generate-btn">
+                    Generate Content
+                </button>
+
+            </form>
+
+        </section>
+
+        <!-- GENERATED RESULTS -->
+        {% if generated_caption %}
+
+            <h2 class="result-heading">Your Generated Content</h2>
+
+            <section class="result-card">
+
+                <h3>Generated Caption</h3>
+
+                <div class="result-text" id="captionText">{{ generated_caption }}</div>
+
+                <button
+                    type="button"
+                    class="copy-btn"
+                    onclick="copyText('captionText')">
+                    Copy Caption
+                </button>
+
+            </section>
+
+            <section class="result-card">
+
+                <h3>Generated Hashtags</h3>
+
+                <div class="result-text" id="hashtagText">{{ generated_hashtags }}</div>
+
+                <button
+                    type="button"
+                    class="copy-btn"
+                    onclick="copyText('hashtagText')">
+                    Copy Hashtags
+                </button>
+
+            </section>
+
+            <!-- SAVE GENERATED CONTENT -->
+            <section class="result-card">
+
+                <h3>Save Generated Content as Post</h3>
+
+                <p style="color:#777d90; margin-bottom:15px;">
+                    Add a title and schedule your generated content.
+                </p>
+
+                <form action="{{ url_for('save_ai_post') }}" method="POST">
+
+                    <label for="title">Post Title</label>
+                    <input
+                        type="text"
+                        id="title"
+                        name="title"
+                        value="{{ topic }}"
+                        required
+                    >
+
+                    <label for="save_platform">Platform</label>
+                    <select id="save_platform" name="platform" required>
+                        <option value="Instagram" {% if platform == 'Instagram' %}selected{% endif %}>Instagram</option>
+                        <option value="Facebook" {% if platform == 'Facebook' %}selected{% endif %}>Facebook</option>
+                        <option value="LinkedIn" {% if platform == 'LinkedIn' %}selected{% endif %}>LinkedIn</option>
+                        <option value="X" {% if platform == 'X' %}selected{% endif %}>X (Twitter)</option>
+                    </select>
+
+                    <label for="save_content_type">Content Type</label>
+                    <select id="save_content_type" name="content_type" required>
+                        <option value="Caption" {% if content_type == 'Caption' %}selected{% endif %}>Caption</option>
+                        <option value="Post" {% if content_type == 'Post' %}selected{% endif %}>Social Media Post</option>
+                        <option value="Promotion" {% if content_type == 'Promotion' %}selected{% endif %}>Promotion</option>
+                        <option value="Announcement" {% if content_type == 'Announcement' %}selected{% endif %}>Announcement</option>
+                    </select>
+
+                    <label for="caption">Generated Caption</label>
+                    <textarea id="caption" name="caption" required>{{ generated_caption }}</textarea>
+
+                    <label for="hashtags">Generated Hashtags</label>
+                    <textarea id="hashtags" name="hashtags">{{ generated_hashtags }}</textarea>
+
+                    <label for="scheduled_date">Schedule Date</label>
+                    <input type="date" id="scheduled_date" name="scheduled_date" required>
+
+                    <label for="scheduled_time">Schedule Time</label>
+                    <input type="time" id="scheduled_time" name="scheduled_time" required>
+
+                    <button type="submit" class="generate-btn">
+                        Save as Post
+                    </button>
+
+                </form>
+
+            </section>
+
+        {% endif %}
+
+    </main>
+
+</div>
+
+<script>
+    function copyText(elementId) {
+        const text = document.getElementById(elementId).innerText;
+
+        navigator.clipboard.writeText(text)
+            .then(function() {
+                alert("Copied successfully!");
+            })
+            .catch(function() {
+                alert("Unable to copy. Please select and copy the text manually.");
+            });
+    }
+</script>
+
+</body>
+</html>

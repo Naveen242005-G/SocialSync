@@ -1,0 +1,626 @@
+```html
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Settings | SocialSync</title>
+
+    <link rel="stylesheet"
+          href="{{ url_for('static', filename='css/style.css') }}">
+
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Arial, sans-serif;
+            background: #f5f6fa;
+            color: #252b42;
+        }
+
+        .dashboard {
+            display: flex;
+            min-height: 100vh;
+        }
+
+        .sidebar {
+            width: 245px;
+            background: white;
+            padding: 28px 18px;
+            flex-shrink: 0;
+            box-shadow: 2px 0 10px rgba(0,0,0,0.04);
+        }
+
+        .logo {
+            font-size: 25px;
+            font-weight: 800;
+            color: #635bdb;
+            margin-bottom: 40px;
+            padding-left: 10px;
+        }
+
+        .menu a {
+            display: block;
+            text-decoration: none;
+            color: #777d91;
+            padding: 14px 16px;
+            margin-bottom: 8px;
+            border-radius: 9px;
+            font-size: 14px;
+            transition: 0.3s;
+        }
+
+        .menu a:hover,
+        .menu a.active {
+            background: #eeedff;
+            color: #635bdb;
+            font-weight: 600;
+        }
+
+        .main-content {
+            flex: 1;
+            padding: 35px;
+            min-width: 0;
+        }
+
+        .page-header {
+            margin-bottom: 30px;
+        }
+
+        .page-header h1 {
+            font-size: 28px;
+            margin-bottom: 8px;
+        }
+
+        .page-header p {
+            color: #9297a8;
+            font-size: 14px;
+        }
+
+        .settings-container {
+            max-width: 850px;
+        }
+
+        .settings-card {
+            background: white;
+            padding: 28px;
+            border-radius: 13px;
+            margin-bottom: 22px;
+            box-shadow: 0 3px 12px rgba(0,0,0,0.04);
+            transition: 0.3s;
+        }
+
+        .settings-card h2 {
+            font-size: 19px;
+            margin-bottom: 8px;
+        }
+
+        .description {
+            color: #9297a8;
+            font-size: 13px;
+            margin-bottom: 25px;
+        }
+
+        .form-group {
+            margin-bottom: 22px;
+        }
+
+        .form-group label {
+            display: block;
+            font-size: 14px;
+            font-weight: 600;
+            margin-bottom: 9px;
+        }
+
+        .form-group select {
+            width: 100%;
+            padding: 13px;
+            border: 1px solid #e1e3eb;
+            border-radius: 8px;
+            font-size: 14px;
+            outline: none;
+            background: white;
+            color: #252b42;
+        }
+
+        .form-group select:focus {
+            border-color: #635bdb;
+        }
+
+        .button-group {
+            display: flex;
+            gap: 12px;
+            flex-wrap: wrap;
+        }
+
+        .save-btn {
+            border: none;
+            background: #635bdb;
+            color: white;
+            padding: 13px 23px;
+            border-radius: 8px;
+            font-size: 14px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: 0.3s;
+        }
+
+        .save-btn:hover {
+            background: #5149c4;
+        }
+
+        .reset-btn {
+            border: 1px solid #ddd;
+            background: white;
+            color: #555;
+            padding: 13px 23px;
+            border-radius: 8px;
+            font-size: 14px;
+            font-weight: 600;
+            cursor: pointer;
+        }
+
+        .reset-btn:hover {
+            background: #f1f1f5;
+        }
+
+        #message {
+            margin-top: 15px;
+            font-size: 13px;
+            min-height: 18px;
+            color: #28a879;
+        }
+
+        .info-item {
+            padding: 15px 0;
+            border-bottom: 1px solid #f0f0f4;
+            display: flex;
+            justify-content: space-between;
+            gap: 15px;
+            font-size: 14px;
+        }
+
+        .info-item:last-child {
+            border-bottom: none;
+        }
+
+        .info-item span:first-child {
+            color: #9297a8;
+        }
+
+        .info-item span:last-child {
+            font-weight: 600;
+        }
+
+        .back-btn {
+            display: inline-block;
+            margin-top: 5px;
+            padding: 12px 20px;
+            background: #635bdb;
+            color: white;
+            border-radius: 8px;
+            text-decoration: none;
+            font-size: 13px;
+        }
+
+        .back-btn:hover {
+            background: #5149c4;
+        }
+
+        /* DARK THEME - SETTINGS PAGE ONLY */
+
+        body.dark-theme {
+            background: #202230;
+            color: #ffffff;
+        }
+
+        body.dark-theme .main-content {
+            background: #202230;
+            color: #ffffff;
+        }
+
+        body.dark-theme .settings-card {
+            background: #2c2f40;
+            color: #ffffff;
+        }
+
+        body.dark-theme .settings-card h2,
+        body.dark-theme .info-item span:last-child {
+            color: #ffffff;
+        }
+
+        body.dark-theme .description,
+        body.dark-theme .page-header p {
+            color: #b5b8c8;
+        }
+
+        body.dark-theme .info-item {
+            border-color: #414458;
+        }
+
+        body.dark-theme .info-item span:first-child {
+            color: #b5b8c8;
+        }
+
+        body.dark-theme .form-group select {
+            background: #383b4d;
+            color: white;
+            border-color: #51546a;
+        }
+
+        body.dark-theme .reset-btn {
+            background: #383b4d;
+            color: white;
+            border-color: #51546a;
+        }
+
+        @media (max-width: 700px) {
+            .dashboard {
+                flex-direction: column;
+            }
+
+            .sidebar {
+                width: 100%;
+                padding: 18px;
+            }
+
+            .logo {
+                margin-bottom: 15px;
+            }
+
+            .menu {
+                display: flex;
+                flex-wrap: wrap;
+                gap: 5px;
+            }
+
+            .menu a {
+                margin: 0;
+                padding: 10px;
+            }
+
+            .main-content {
+                padding: 20px;
+            }
+
+            .settings-card {
+                padding: 20px;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+<div class="dashboard">
+
+    <!-- SIDEBAR -->
+
+    <aside class="sidebar">
+
+        <div class="logo">SocialSync.</div>
+
+        <nav class="menu">
+
+            <a href="{{ url_for('home') }}">
+                ▦ Dashboard
+            </a>
+
+            <a href="{{ url_for('my_posts') }}">
+                ▤ My Posts
+            </a>
+
+            <a href="{{ url_for('content_calendar') }}">
+                ▣ Content Calendar
+            </a>
+
+            <a href="{{ url_for('ai_generator') }}">
+                ✧ AI Generator
+            </a>
+
+            <a href="{{ url_for('analytics') }}">
+                ▤ Analytics
+            </a>
+
+            <a href="{{ url_for('settings') }}" class="active">
+                ⚙ Settings
+            </a>
+
+        </nav>
+
+    </aside>
+
+
+    <!-- MAIN CONTENT -->
+
+    <main class="main-content">
+
+        <div class="page-header">
+
+            <h1>Settings</h1>
+
+            <p>
+                Manage your SocialSync application preferences.
+            </p>
+
+        </div>
+
+
+        <div class="settings-container">
+
+
+            <!-- CONTENT PREFERENCES -->
+
+            <section class="settings-card">
+
+                <h2>Content Preferences</h2>
+
+                <p class="description">
+                    Choose your default preferences for creating posts.
+                </p>
+
+                <form id="settingsForm">
+
+                    <div class="form-group">
+
+                        <label for="platform">
+                            Default Social Media Platform
+                        </label>
+
+                        <select id="platform">
+
+                            <option value="Instagram">Instagram</option>
+
+                            <option value="Facebook">Facebook</option>
+
+                            <option value="Twitter">Twitter</option>
+
+                            <option value="LinkedIn">LinkedIn</option>
+
+                        </select>
+
+                    </div>
+
+
+                    <div class="form-group">
+
+                        <label for="status">
+                            Default Post Status
+                        </label>
+
+                        <select id="status">
+
+                            <option value="Draft">Draft</option>
+
+                            <option value="Scheduled">Scheduled</option>
+
+                            <option value="Published">Published</option>
+
+                        </select>
+
+                    </div>
+
+
+                    <div class="form-group">
+
+                        <label for="theme">
+                            Appearance
+                        </label>
+
+                        <select id="theme">
+
+                            <option value="light">Light Theme</option>
+
+                            <option value="dark">Dark Theme</option>
+
+                        </select>
+
+                    </div>
+
+
+                    <div class="button-group">
+
+                        <button type="submit" class="save-btn">
+                            Save Preferences
+                        </button>
+
+                        <button type="button"
+                                class="reset-btn"
+                                id="resetBtn">
+                            Reset Preferences
+                        </button>
+
+                    </div>
+
+                </form>
+
+                <p id="message" aria-live="polite"></p>
+
+            </section>
+
+
+
+            <!-- APPLICATION INFORMATION -->
+
+            <section class="settings-card">
+
+                <h2>Application Information</h2>
+
+                <p class="description">
+                    Information about your SocialSync project.
+                </p>
+
+                <div class="info-item">
+
+                    <span>Application Name</span>
+
+                    <span>SocialSync</span>
+
+                </div>
+
+                <div class="info-item">
+
+                    <span>Application Type</span>
+
+                    <span>Social Media Management</span>
+
+                </div>
+
+                <div class="info-item">
+
+                    <span>Backend</span>
+
+                    <span>Python Flask</span>
+
+                </div>
+
+                <div class="info-item">
+
+                    <span>Database</span>
+
+                    <span>SQLite</span>
+
+                </div>
+
+                <div class="info-item">
+
+                    <span>Version</span>
+
+                    <span>1.0</span>
+
+                </div>
+
+            </section>
+
+
+            <!-- BACK TO DASHBOARD -->
+
+            <a href="{{ url_for('home') }}" class="back-btn">
+                ← Back to Dashboard
+            </a>
+
+        </div>
+
+    </main>
+
+</div>
+
+
+<!-- JAVASCRIPT -->
+
+<script>
+
+    const platform = document.getElementById("platform");
+
+    const status = document.getElementById("status");
+
+    const theme = document.getElementById("theme");
+
+    const message = document.getElementById("message");
+
+
+    // LOAD SAVED PREFERENCES
+
+    function loadPreferences() {
+
+        platform.value =
+            localStorage.getItem("socialsync_platform") || "Instagram";
+
+        status.value =
+            localStorage.getItem("socialsync_status") || "Draft";
+
+        theme.value =
+            localStorage.getItem("socialsync_theme") || "light";
+
+        applyTheme();
+
+    }
+
+
+    // APPLY THEME
+
+    function applyTheme() {
+
+        if (theme.value === "dark") {
+
+            document.body.classList.add("dark-theme");
+
+        } else {
+
+            document.body.classList.remove("dark-theme");
+
+        }
+
+    }
+
+
+    // SAVE PREFERENCES
+
+    document.getElementById("settingsForm")
+        .addEventListener("submit", function(event) {
+
+            event.preventDefault();
+
+            localStorage.setItem(
+                "socialsync_platform",
+                platform.value
+            );
+
+            localStorage.setItem(
+                "socialsync_status",
+                status.value
+            );
+
+            localStorage.setItem(
+                "socialsync_theme",
+                theme.value
+            );
+
+            applyTheme();
+
+            message.textContent =
+                "Your preferences have been saved successfully!";
+
+        });
+
+
+    // RESET PREFERENCES
+
+    document.getElementById("resetBtn")
+        .addEventListener("click", function() {
+
+            localStorage.removeItem("socialsync_platform");
+
+            localStorage.removeItem("socialsync_status");
+
+            localStorage.removeItem("socialsync_theme");
+
+            platform.value = "Instagram";
+
+            status.value = "Draft";
+
+            theme.value = "light";
+
+            applyTheme();
+
+            message.textContent =
+                "Preferences have been reset successfully!";
+
+        });
+
+
+    // LOAD SETTINGS WHEN PAGE OPENS
+
+    loadPreferences();
+
+</script>
+
+</body>
+</html>
+```

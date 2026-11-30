@@ -1,0 +1,159 @@
+```html
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Create Post | SocialSync</title>
+
+    <link rel="stylesheet"
+          href="{{ url_for('static', filename='css/style.css') }}">
+
+    <style>
+        .preference-note {
+            background: #eeedff;
+            color: #635bdb;
+            padding: 12px 15px;
+            border-radius: 8px;
+            font-size: 13px;
+            margin-bottom: 20px;
+        }
+    </style>
+</head>
+
+<body>
+
+<div class="form-container">
+
+    <div class="form-header">
+        <a href="/" class="back-link">← Back to Dashboard</a>
+        <h1>Create New Post</h1>
+        <p>Plan and organize your social media content.</p>
+    </div>
+
+    {% with messages = get_flashed_messages(with_categories=true) %}
+        {% for category, message in messages %}
+            <div class="message {{ category }}">
+                {{ message }}
+            </div>
+        {% endfor %}
+    {% endwith %}
+
+    <div class="preference-note">
+        Your saved Settings preferences will be selected automatically.
+    </div>
+
+    <form method="POST" action="{{ url_for('create_post') }}">
+
+        <label>Post Title *</label>
+        <input type="text"
+               name="title"
+               placeholder="Example: New Summer Collection"
+               required>
+
+        <label>Social Media Platform *</label>
+
+        <select name="platform" id="platform" required>
+            <option value="">Select Platform</option>
+            <option value="Instagram">Instagram</option>
+            <option value="Facebook">Facebook</option>
+            <option value="Twitter">Twitter</option>
+            <option value="LinkedIn">LinkedIn</option>
+        </select>
+
+        <label>Content Type *</label>
+
+        <select name="content_type" required>
+            <option value="">Select Content Type</option>
+            <option value="Image">Image</option>
+            <option value="Reel">Reel</option>
+            <option value="Story">Story</option>
+            <option value="Carousel">Carousel</option>
+        </select>
+
+        <label>Caption *</label>
+
+        <textarea name="caption"
+                  rows="5"
+                  placeholder="Write your social media caption..."
+                  required></textarea>
+
+        <label>Hashtags</label>
+
+        <input type="text"
+               name="hashtags"
+               placeholder="#Fashion #NewCollection #Style">
+
+        <div class="form-row">
+
+            <div>
+                <label>Posting Date *</label>
+                <input type="date"
+                       name="scheduled_date"
+                       required>
+            </div>
+
+            <div>
+                <label>Posting Time *</label>
+                <input type="time"
+                       name="scheduled_time"
+                       required>
+            </div>
+
+        </div>
+
+        <label>Post Status *</label>
+
+        <select name="status" id="status" required>
+            <option value="Draft">Draft</option>
+            <option value="Scheduled">Scheduled</option>
+            <option value="Published">Published</option>
+        </select>
+
+        <button type="submit" class="primary-btn save-btn">
+            Save Post
+        </button>
+
+    </form>
+
+</div>
+
+<script>
+    // Load saved preferences from Settings
+    const savedPlatform =
+        localStorage.getItem("socialsync_platform") || "Instagram";
+
+    const savedStatus =
+        localStorage.getItem("socialsync_status") || "Draft";
+
+    const savedTheme =
+        localStorage.getItem("socialsync_theme") || "light";
+
+    const platformSelect = document.getElementById("platform");
+    const statusSelect = document.getElementById("status");
+
+    // Apply saved platform
+    if ([...platformSelect.options].some(
+        option => option.value === savedPlatform
+    )) {
+        platformSelect.value = savedPlatform;
+    }
+
+    // Apply saved status
+    if ([...statusSelect.options].some(
+        option => option.value === savedStatus
+    )) {
+        statusSelect.value = savedStatus;
+    }
+
+    // Apply saved appearance to this page
+    if (savedTheme === "dark") {
+        document.body.style.background = "#202230";
+        document.body.style.color = "#ffffff";
+    }
+</script>
+
+</body>
+</html>
+```
